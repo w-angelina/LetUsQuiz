@@ -1,0 +1,187 @@
+import java.util.Scanner;
+import java.util.ArrayList;
+
+public class MyProgram
+{
+    public static void main(String[] args)
+    {
+        // 1. Set up list of flashcards in an ArrayList
+        ArrayList <Flashcard> myFlashcards = new ArrayList <Flashcard>();
+        Scanner sc = new Scanner(System.in);
+        
+        // 2. Boolean to exit out of the menu
+        boolean exit = false;
+        
+        while (!exit){
+            // 3. Menu of options
+            System.out.println("Menu");
+            System.out.println("1. View all flashcards \n"
+                             + "2. Test terms \n"
+                             + "3. Test definitions \n"
+                             + "4. Edit existing flashcards \n"
+                             + "5. Create new flashcard \n"
+                             + "6. Exit");
+            System.out.println("Please enter an option: ");
+            int choice = sc.nextInt();
+            sc.nextLine();
+        
+            switch (choice) {
+                // 3.1: Use a for loop to print each flashcard
+                case 1:
+                    for (int i = 0; i < myFlashcards.size(); i++) {
+                        System.out.println("Flashcard #" + (i + 1));
+                        System.out.println("Term: "
+                                + myFlashcards.get(i).getTerm());
+                        System.out.println("Definition: "
+                                + myFlashcards.get(i).getDefinition());
+                        System.out.println();
+                    }
+                    break;
+                case 2:
+                    // 3.2: Test terms (Format: enter definition of x term)
+                    // *** Randomize cards so that studying is more effective!! :D
+                    ArrayList <Flashcard> tempCards = shuffledCards(myFlashcards);
+
+                    boolean exit1 = false;
+                    int cardNumber = 0;
+                    int numCorrect = 0;
+                    
+                    while (!exit1 && cardNumber < tempCards.size()){
+                        System.out.println("What is the definition of " 
+                                            + tempCards.get(cardNumber).getTerm());
+                        String answer = sc.nextLine();
+                        
+                        if (tempCards.get(cardNumber).getDefinition().equals(answer)){
+                            numCorrect++;
+                            System.out.println("Correct!");
+                        } else {
+                            System.out.println("Incorrect :(");
+                        }
+                        cardNumber++;
+                        System.out.println("Enter 'c' to continue: ");
+                        String cont = sc.nextLine();
+                        
+                        if (!cont.equals("c")){
+                            exit1 = true;
+                        }
+                        
+                    }
+                    System.out.println("Results: " 
+                                        + numCorrect + "/" + cardNumber);
+                    break;
+                case 3:
+                    // 3.3: Test definitions (Format: enter term of x defintion)
+                    // Similar to test terms but with defintions!
+                    ArrayList <Flashcard> tempCards1 = shuffledCards(myFlashcards);
+                    
+                    boolean exit2 = false;
+                    int cardNumber1 = 0;
+                    int numCorrect1 = 0;
+                    
+                    while (!exit2 && cardNumber1 < tempCards1.size()){
+                        System.out.println("What is the term of " 
+                                            + tempCards1.get(cardNumber1).getDefinition());
+                        String answer1 = sc.nextLine();
+                        
+                        if (tempCards1.get(cardNumber1).getTerm().equals(answer1)){
+                            numCorrect1++;
+                            System.out.println("Correct!");
+                        } else {
+                            System.out.println("Incorrect :(");
+                        }
+                        cardNumber1++;
+                        System.out.println("Enter 'c' to continue: ");
+                        String cont1 = sc.nextLine();
+                        
+                        if (!cont1.equals("c")){
+                            exit2 = true;
+                        }
+                        
+                    }
+                    System.out.println("Results: " 
+                                        + numCorrect1 + "/" + cardNumber1);
+                    break;
+                case 4:
+                    // 3.4: Edit existing flashcards
+                    // Enter a flashcard number to edit
+                    
+                    boolean exit3 = false;
+                    while (!exit3){
+                        System.out.println("Enter flashcard number: ");
+                        int number = sc.nextInt() - 1;
+                        sc.nextLine(); 
+
+                        System.out.println("Edit term or definition? (t/d) ");
+                        String termDef = sc.nextLine();
+                        
+                        if (termDef.equals("t")){
+                            System.out.println("Enter new term: ");
+                            String newTerm = sc.nextLine();
+                            
+                            myFlashcards.get(number).setTerm(newTerm);
+                        }
+                        if (termDef.equals("d")){
+                            System.out.println("Enter new definition: ");
+                            String newDefinition = sc.nextLine();
+                            
+                            myFlashcards.get(number).setDefinition(newDefinition);
+                        }
+                        System.out.println("Enter 'c' to continue: ");
+                        String cont1 = sc.nextLine();
+                        
+                        if (!cont1.equals("c")){
+                            exit3 = true;
+                        }
+                    }
+                    break;
+                case 5:
+                    // 3.5: Make new flashcard
+                    // *** Use while loop so that users can continuously add terms
+                    boolean exit4 = false;
+            
+                    while (!exit4){
+                        System.out.print("Please enter a new term: ");
+                        String nextTerm = sc.nextLine();
+            
+                        System.out.println();
+
+                        System.out.print("Please enter a new definition: ");
+                        String nextDef = sc.nextLine();
+            
+                        Flashcard newFlashcard = new Flashcard(nextTerm, nextDef);
+                        myFlashcards.add(newFlashcard);
+            
+                        System.out.print("Would you like to continue adding flashcards? (enter in caps)");
+                        String userChoice = sc.nextLine();
+                
+                        if (userChoice.equals("NO")){
+                            exit4 = true;
+                        }
+                    }
+                    break;
+                case 6:
+                    // 3.6: Quit the program - Change quit boolean to true
+                    exit = true;
+                    break;
+                default:
+                    System.out.println("Invalid choice");
+            }
+        }
+    }
+    
+    // 4.1 - Helper method: shuffle cards
+    // Option 2 & 3 have the same logic to randomize cards so make a shuffle method to avoid repition
+    public static ArrayList<Flashcard> shuffledCards (ArrayList<Flashcard> input){
+        ArrayList<Flashcard> result = new ArrayList<>();
+
+        while (result.size() < input.size()){
+            int random = (int)(Math.random() * input.size());
+            Flashcard card = input.get(random);
+                        
+            if (!result.contains(card)){
+                result.add(card);
+            }
+        }
+        return result;
+    }
+}
